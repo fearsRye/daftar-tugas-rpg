@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daftar Tugas RPG</title>
+<meta name="claude:search" content="Aplikasi daftar tugas (to-do list) berbahasa Indonesia bertema fantasy RPG. Selesaikan tugas untuk EXP, level, streak, misi harian, dan achievement. Ada kategori, prioritas, tenggat, statistik, ekspor-impor data, dan papan peringkat bersama. Warna navy, teal, dan emas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Cinzel:wght@600;800&display=swap">
+<style>
+:root{--bg:#EAF0F5;--s1:#FFFFFF;--s2:#F2F6FA;--ink:#0F2038;--mut:#52667C;--line:#CBD7E2;--teal:#0B7F86;--onteal:#FFFFFF;--gold:#8A5F00;--goldf:#D9A21B;--bad:#B3392F;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1626;--s1:#12233A;--s2:#182D48;--ink:#E8EEF5;--mut:#8FA3B8;--line:#25405F;--teal:#2EC4B6;--onteal:#0B1626;--gold:#E2B54B;--goldf:#E2B54B;--bad:#F08B83;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1626;--s1:#12233A;--s2:#182D48;--ink:#E8EEF5;--mut:#8FA3B8;--line:#25405F;--teal:#2EC4B6;--onteal:#0B1626;--gold:#E2B54B;--goldf:#E2B54B;--bad:#F08B83;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5;font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .3s,color .3s}
+main{max-width:56rem;margin:0 auto;padding:1.5rem 1rem 3rem}
+h1,h2,h3{font-family:Cinzel,Georgia,"Times New Roman",serif;margin:0;letter-spacing:.01em}
+h1{font-size:1.5rem;flex:1}h2{font-size:1.15rem;margin:1.5rem 0 .75rem}h3{font-size:1rem}
+.mut{color:var(--mut)}.sm{font-size:.85rem}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:1rem}
+.brand{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.logo{font-size:1.6rem}
+.hud{display:flex;gap:1rem;align-items:center;border-top:3px solid var(--goldf)}
+.av{font-size:2.4rem;width:3.6rem;height:3.6rem;display:grid;place-items:center;border-radius:50%;background:var(--s2);border:2px solid var(--goldf);flex-shrink:0}
+.hb{flex:1;min-width:0}.hl{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.hs{display:flex;flex-direction:column;gap:.25rem;text-align:right;font-size:.9rem;white-space:nowrap}
+.bar{height:.7rem;background:var(--line);border-radius:1rem;overflow:hidden;margin:.4rem 0}
+.bar>div{height:100%;width:0;background:var(--goldf);border-radius:1rem;transition:width .5s ease}
+.bar.t>div{background:var(--teal)}
+.bot{display:flex;gap:.75rem;align-items:flex-start;margin-bottom:1rem}
+.face{font-size:2rem;line-height:1}
+.bubble{flex:1;background:var(--s1);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:.6rem 1rem}
+.pop{animation:pop .3s}@keyframes pop{from{transform:scale(.97);opacity:.6}to{transform:none;opacity:1}}
+#tabs{display:flex;gap:.25rem;overflow-x:auto;margin-bottom:1rem;border-bottom:1px solid var(--line)}
+.tab{background:none;color:var(--mut);border-radius:8px 8px 0 0;padding:.7rem 1rem;border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--goldf)}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:.65rem 1rem;background:var(--teal);color:var(--onteal);font-weight:600;transition:transform .1s,opacity .2s}
+button:hover{opacity:.9}button:active{transform:scale(.97)}
+button.ghost{background:none;color:var(--mut);border:1px solid var(--line);font-weight:400;padding:.4rem .7rem}
+button.ghost:hover{color:var(--ink)}button.bad{background:var(--bad);color:#fff}
+input,select{font:inherit;color:var(--ink);background:var(--s2);border:1.5px solid var(--line);border-radius:8px;padding:.65rem .8rem;min-width:0;width:100%}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.form{display:grid;gap:.6rem;grid-template-columns:1fr 1fr}
+.form .full{grid-column:1/-1}
+.filters{display:grid;gap:.6rem;grid-template-columns:1fr 1fr;margin-bottom:.5rem}.filters input{grid-column:1/-1}
+@media(min-width:48rem){.form{grid-template-columns:3fr 1.2fr 1fr 1.2fr auto}.form .full{grid-column:auto}.filters{grid-template-columns:2fr 1fr 1fr}.filters input{grid-column:auto}}
+ul,ol{list-style:none;margin:0;padding:0}
+.tl>li{display:flex;align-items:center;gap:.75rem;padding:.8rem 1rem;background:var(--s1);border:1px solid var(--line);border-radius:12px;margin-bottom:.5rem;animation:pop .25s}
+.task input[type=checkbox]{width:1.3rem;height:1.3rem;accent-color:var(--teal);flex-shrink:0}
+.tb{flex:1;min-width:0}.tt{display:block;overflow-wrap:anywhere}.done .tt{text-decoration:line-through;color:var(--mut)}
+.meta{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.3rem}
+.chip{font-size:.75rem;padding:.1rem .55rem;border-radius:1rem;border:1px solid var(--line);color:var(--mut)}
+.p-high{color:var(--bad);border-color:var(--bad)}.p-medium{color:var(--gold);border-color:var(--gold)}.od{color:var(--bad);border-color:var(--bad)}
+.acts{display:flex;gap:.4rem;flex-shrink:0}
+.edit{flex-direction:column;align-items:stretch!important}.ef{display:grid;gap:.5rem;grid-template-columns:1fr 1fr}.ef input:first-child{grid-column:1/-1}
+.empty,.note{text-align:center;color:var(--mut);padding:1.2rem;background:var(--s1);border:1px dashed var(--line);border-radius:12px}
+.grid{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));margin-bottom:1rem}
+.stat{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:.9rem}
+.stat b{display:block;font-family:Cinzel,Georgia,serif;font-size:1.6rem;color:var(--gold)}
+.avs{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0 1rem}
+.avs button{font-size:1.6rem;padding:.3rem .6rem;background:var(--s2);border:2px solid var(--line)}.avs button[aria-pressed="true"]{border-color:var(--goldf)}
+.badge{display:flex;gap:.75rem;align-items:center;padding:.7rem;border:1px solid var(--line);border-radius:12px;background:var(--s1)}
+.badge .bi{font-size:1.6rem;filter:grayscale(1);opacity:.4}.badge.on{border-color:var(--goldf)}.badge.on .bi{filter:none;opacity:1}
+.rk{width:1.6rem;font-weight:800;color:var(--mut)}.me{border-color:var(--teal)!important}
+svg text{fill:var(--mut);font-size:10px;font-family:inherit}svg .bar2{fill:var(--teal);transition:height .4s}
+#toasts{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:.5rem;z-index:20;max-width:calc(100vw - 2rem)}
+.toast{display:flex;gap:.75rem;align-items:center;background:var(--s1);border:1px solid var(--goldf);border-radius:12px;padding:.7rem 1rem;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:slide .4s}
+.toast .ti{font-size:1.6rem}@keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+#lvup{position:fixed;inset:0;display:none;place-items:center;z-index:30;background:rgba(5,12,22,.6);pointer-events:none}
+#lvup.show{display:grid;animation:fade 2.6s forwards}#lvup div{text-align:center;color:#E2B54B;font-family:Cinzel,Georgia,serif;font-size:2.6rem;font-weight:800;text-shadow:0 0 30px #E2B54B;animation:zoom .6s}
+@keyframes fade{0%{opacity:0}10%,80%{opacity:1}100%{opacity:0}}@keyframes zoom{from{transform:scale(.5)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><span class="logo" aria-hidden="true">⚔️</span><h1>Daftar Tugas RPG</h1><button id="theme" class="ghost" type="button"></button></div>
+  <div class="card hud">
+    <div class="av" id="hAv" aria-hidden="true"></div>
+    <div class="hb"><div class="hl"><strong id="hName"></strong><span id="hLv"></span></div>
+      <div class="bar" role="progressbar" id="hBarW" aria-label="Progres EXP"><div id="hBar"></div></div><div class="mut sm" id="hTxt"></div></div>
+    <div class="hs"><span id="hStreak"></span><span id="hQ"></span></div>
+  </div>
+  <div class="bot"><span class="face" aria-hidden="true">🤖</span><div class="bubble" id="say" aria-live="polite"></div></div>
+</header>
+<nav id="tabs" role="tablist" aria-label="Menu utama"></nav>
+
+<section id="p-tasks" role="tabpanel">
+  <div class="card form">
+    <input id="in" class="full" type="text" maxlength="120" placeholder="Misi baru: apa yang mau dikerjakan?" aria-label="Tugas baru">
+    <select id="cat" aria-label="Kategori"></select><select id="pri" aria-label="Prioritas"></select>
+    <input id="due" type="date" aria-label="Tenggat"><button id="add" type="button">Tambah</button>
+  </div>
+  <div class="filters">
+    <input id="q" type="search" placeholder="Cari tugas…" aria-label="Cari tugas">
+    <select id="fc" aria-label="Filter kategori"></select>
+    <select id="fs" aria-label="Filter status"><option value="all">Semua status</option><option value="active">Aktif</option><option value="done">Selesai</option></select>
+  </div>
+  <div id="lists"></div>
+</section>
+<section id="p-hero" role="tabpanel" hidden></section>
+<section id="p-stats" role="tabpanel" hidden></section>
+<section id="p-lb" role="tabpanel" hidden>
+  <div class="card"><p class="mut sm">Yang dibagikan hanya nama panggilan, avatar, level, EXP, streak, dan jumlah tugas selesai. Isi tugasmu tidak pernah dikirim.</p>
+  <ol id="lb" class="tl"></ol><p class="note" id="lbNote" hidden></p></div>
+</section>
+<section id="p-data" role="tabpanel" hidden></section>
+</main>
+<div id="toasts" aria-live="polite"></div>
+<div id="lvup" aria-hidden="true"><div id="lvupT"></div></div>
+<input type="file" id="file" accept="application/json,.json" hidden>
+
+<script>
+"use strict";
+/* ============ KONFIGURASI ============ */
+const KEY = "tugas-rpg", BAK = "tugas-rpg-bak", OLD = "tugas";
+const CAT = { academic: "Academic", personal: "Personal", organization: "Organization", other: "Other" };
+const PRL = { low: "Low", medium: "Medium", high: "High" };
+const PRW = { low: 1, medium: 2, high: 3 };
+const XP = { low: 10, medium: 15, high: 25 };
+const AV = ["🧙", "🗡️", "🏹", "🛡️", "🧝", "🐉", "🦉", "🔮"];
+const need = n => 50 + 25 * (n - 1);                 // EXP dari level n ke n+1 (makin besar)
+function lv(xp) { let n = 1, r = xp; while (r >= need(n)) { r -= need(n); n++; } return { n, r, need: need(n) }; }
+const QUESTS = [
+  { id: "d3", t: "Selesaikan 3 tugas", xp: 20, max: 3, get: l => l.d },
+  { id: "c2", t: "Catat 2 tugas baru", xp: 10, max: 2, get: l => l.c },
+  { id: "h1", t: "Selesaikan 1 tugas High", xp: 20, max: 1, get: l => l.h }
+];
+const ACH = [
+  { id: "first", i: "🌱", t: "Langkah Pertama", d: "Selesaikan 1 tugas", ok: s => s.tot.done >= 1 },
+  { id: "ten", i: "⚔️", t: "Petualang", d: "Selesaikan 10 tugas", ok: s => s.tot.done >= 10 },
+  { id: "fifty", i: "🏰", t: "Veteran", d: "Selesaikan 50 tugas", ok: s => s.tot.done >= 50 },
+  { id: "lv5", i: "⭐", t: "Naik Pangkat", d: "Capai Level 5", ok: s => lv(s.xp).n >= 5 },
+  { id: "str3", i: "🔥", t: "Api Semangat", d: "Streak 3 hari", ok: s => s.streak.best >= 3 },
+  { id: "hi5", i: "🎯", t: "Pemburu Prioritas", d: "5 tugas High selesai", ok: s => s.tot.high >= 5 },
+  { id: "qst", i: "📜", t: "Pemburu Misi", d: "Selesaikan 1 misi harian", ok: s => s.tot.quests >= 1 },
+  { id: "all", i: "🧭", t: "Serba Bisa", d: "Selesaikan tugas di 4 kategori", ok: s => Object.keys(s.tot.cats).length >= 4 }
+];
+const LINES = {
+  hello: ["Selamat datang, petualang. Misi apa hari ini?", "Siap jadi partner kerjamu hari ini!"],
+  add: ["Misi baru dicatat. Kerjakan yang paling gampang dulu!", "Masuk daftar. Kapan mulai?"],
+  done: ["Mantap! Satu misi beres.", "Keren, EXP bertambah!", "Terus lanjut, kamu di jalur yang benar."],
+  levelup: ["LEVEL NAIK! Kamu makin jago."], remove: ["Misi dibuang. Fokus ke yang penting."],
+  allDone: ["Semua misi beres! Waktunya istirahat."], name: ["Nama yang bagus, petualang!"],
+  ach: ["Achievement baru! Lihat di tab Hero."], quest: ["Misi harian selesai, bonus EXP masuk!"],
+  edit: ["Misi diperbarui."], data: ["Data aman. Simpan file cadanganmu baik-baik."]
+};
+
+/* ============ UTILITAS ============ */
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+function h(tag, p, ...c) {
+  const e = document.createElement(tag);
+  for (const k in (p || {})) {
+    const v = p[k];
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e[k] = v;
+    else if (k === "value" || k === "checked") e[k] = v;
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+  }
+  c.flat(2).filter(x => x != null && x !== false).forEach(x => e.append(x));
+  return e;
+}
+const sv = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
+const pad = n => String(n).padStart(2, "0");
+const key = (d = new Date()) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return key(d); };
+const fmtD = k => new Date(k + "T00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+const str = (s, n) => String(s == null ? "" : s).trim().slice(0, n);
+const num = x => Math.max(0, Math.floor(Number(x)) || 0);
+const DRE = /^\d{4}-\d{2}-\d{2}$/;
+function sel(map, val, all) {
+  const e = h("select", { "aria-label": "Pilihan" });
+  if (all) e.append(h("option", { value: "all" }, all));
+  Object.entries(map).forEach(([k, v]) => e.append(h("option", { value: k }, v)));
+  if (val) e.value = val; return e;
+}
+
+/* ============ DATA: default, normalisasi, simpan, muat ============ */
+const blank = () => ({ v: 2, name: "", avatar: AV[0], theme: "", xp: 0, tasks: [], log: {}, ach: {}, levels: [],
+  q: { date: "", ids: [] }, streak: { last: "", count: 0, best: 0 }, tot: { created: 0, done: 0, xp: 0, high: 0, quests: 0, cats: {} } });
+
+// Membersihkan data apa pun (versi lama, impor, cadangan) menjadi bentuk yang aman.
+function norm(r) {
+  if (!r || typeof r !== "object") return null;
+  const o = blank();
+  o.name = str(r.name, 20); o.avatar = AV.includes(r.avatar) ? r.avatar : AV[0];
+  o.theme = r.theme === "dark" || r.theme === "light" ? r.theme : "";
+  o.xp = num(r.xp);
+  o.tasks = (Array.isArray(r.tasks) ? r.tasks : []).slice(0, 2000).map((t, i) => t && ({
+    id: Number(t.id) || Date.now() + i, text: str(t.text, 120),
+    cat: CAT[t.cat] ? t.cat : "other", pri: PRL[t.pri] ? t.pri : "medium",
+    due: DRE.test(t.due || "") ? t.due : "", done: !!t.done,
+    awarded: t.awarded !== undefined ? !!t.awarded : !!t.done, completedAt: Number(t.completedAt) || null
+  })).filter(t => t && t.text);
+  if (r.log && typeof r.log === "object") for (const k in r.log) if (DRE.test(k)) {
+    const l = r.log[k] || {}; o.log[k] = { c: num(l.c), d: num(l.d), x: num(l.x), h: num(l.h) };
+  }
+  if (r.ach && typeof r.ach === "object") ACH.forEach(a => { if (DRE.test(r.ach[a.id] || "")) o.ach[a.id] = r.ach[a.id]; });
+  o.levels = (Array.isArray(r.levels) ? r.levels : []).slice(-200).map(l => ({ lv: num(l && l.lv), date: DRE.test((l && l.date) || "") ? l.date : "" })).filter(l => l.lv > 1);
+  if (r.q && DRE.test(r.q.date || "")) o.q = { date: r.q.date, ids: (Array.isArray(r.q.ids) ? r.q.ids : []).filter(i => QUESTS.some(q => q.id === i)) };
+  if (r.streak) o.streak = { last: DRE.test(r.streak.last || "") ? r.streak.last : "", count: num(r.streak.count), best: num(r.streak.best) };
+  if (r.tot) {
+    const t = r.tot; o.tot = { created: num(t.created), done: num(t.done), xp: num(t.xp), high: num(t.high), quests: num(t.quests), cats: {} };
+    for (const c in CAT) if (t.cats && num(t.cats[c])) o.tot.cats[c] = num(t.cats[c]);
+  } else {                                   // data versi 1: hitung ulang dari daftar tugas
+    const d = o.tasks.filter(t => t.awarded);
+    o.tot = { created: o.tasks.length, done: d.length, xp: o.xp, high: 0, quests: 0, cats: d.length ? { other: d.length } : {} };
+  }
+  return o;
+}
+
+let S = blank(), warned = false;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { if (!warned) { warned = true; toast("⚠️", "Data tidak tersimpan", "Penyimpanan browser penuh atau diblokir. Ekspor data di tab Data."); } }
+}
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) {}
+  if (raw) {
+    try {
+      const j = JSON.parse(raw), n = norm(j);
+      if (n) { if (j.v !== 2) { try { localStorage.setItem(KEY + "-v1", raw); } catch (e) {} } S = n; return; }
+    } catch (e) {}
+    try { localStorage.setItem(KEY + "-rusak", raw); } catch (e) {}   // jangan timpa data yang tak terbaca
+    return;
+  }
+  try {                                      // migrasi dari aplikasi versi pertama (kunci lama tidak dihapus)
+    const old = JSON.parse(localStorage.getItem(OLD));
+    if (Array.isArray(old)) S = norm({ tasks: old }) || S;
+  } catch (e) {}
+}
+
+/* ============ GAME: EXP, level, streak, misi, achievement ============ */
+const L = () => S.log[key()] || (S.log[key()] = { c: 0, d: 0, x: 0, h: 0 });
+const curStreak = () => (S.streak.last === key() || S.streak.last === addDays(-1)) ? S.streak.count : 0;
+const qIds = () => S.q.date === key() ? S.q.ids : [];
+
+function say(kind) {
+  const a = LINES[kind], e = $("#say");
+  e.textContent = a[Math.floor(Math.random() * a.length)];
+  e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop");
+}
+function toast(icon, title, text) {
+  const t = h("div", { class: "toast", role: "status" }, h("span", { class: "ti" }, icon), h("div", {}, h("strong", {}, title), h("div", { class: "mut sm" }, text)));
+  $("#toasts").append(t); setTimeout(() => t.remove(), 4500);
+}
+let lvTimer;
+function levelUp(n) {
+  $("#lvupT").textContent = "Level " + n + "!";
+  const e = $("#lvup"); e.classList.remove("show"); void e.offsetWidth; e.classList.add("show");
+  clearTimeout(lvTimer); lvTimer = setTimeout(() => e.classList.remove("show"), 2700);
+}
+function gainXp(n) {
+  const before = lv(S.xp).n;
+  S.xp += n; S.tot.xp += n; L().x += n;
+  const after = lv(S.xp).n;
+  for (let i = before + 1; i <= after; i++) S.levels.push({ lv: i, date: key() });
+  if (after > before) { levelUp(after); say("levelup"); }
+}
+function checkQuests() {
+  if (S.q.date !== key()) S.q = { date: key(), ids: [] };
+  QUESTS.forEach(q => {
+    if (!S.q.ids.includes(q.id) && q.get(L()) >= q.max) {
+      S.q.ids.push(q.id); S.tot.quests++; gainXp(q.xp);
+      toast("📜", "Misi harian selesai", q.t + " (+" + q.xp + " EXP)"); say("quest");
+    }
+  });
+}
+function checkAch() {
+  ACH.forEach(a => {
+    if (!S.ach[a.id] && a.ok(S)) { S.ach[a.id] = key(); toast(a.i, "Achievement: " + a.t, a.d); say("ach"); }
+  });
+}
+function commit() { checkQuests(); checkAch(); save(); render(); sync(); }
+
+/* ============ AKSI TUGAS ============ */
+let editing = null, deleting = null;
+function addTask() {
+  const v = str($("#in").value, 120); if (!v) return;
+  S.tasks.push({ id: Date.now() * 1000 + Math.floor(Math.random() * 1000), text: v, cat: $("#cat").value, pri: $("#pri").value,
+    due: $("#due").value, done: false, awarded: false, completedAt: null });
+  S.tot.created++; L().c++;
+  $("#in").value = ""; $("#due").value = ""; say("add"); commit();
+}
+function setDone(t, done) {
+  t.done = done; t.completedAt = done ? Date.now() : null;
+  if (done && !t.awarded) {                  // EXP hanya sekali per tugas
+    t.awarded = true; S.tot.done++; L().d++;
+    S.tot.cats[t.cat] = (S.tot.cats[t.cat] || 0) + 1;
+    if (t.pri === "high") { S.tot.high++; L().h++; }
+    const s = S.streak, today = key();
+    if (s.last !== today) { s.count = s.last === addDays(-1) ? s.count + 1 : 1; s.last = today; s.best = Math.max(s.best, s.count); }
+    gainXp(XP[t.pri]);
+    if (S.tasks.every(x => x.done)) say("allDone"); else say("done");
+  }
+  commit();
+}
+function removeTask(t) { S.tasks = S.tasks.filter(x => x !== t); deleting = null; say("remove"); commit(); }
+
+/* ============ TAMPILAN ============ */
+let tab = "tasks";
+const TABS = [["tasks", "Tugas"], ["hero", "Hero"], ["stats", "Statistik"], ["lb", "Peringkat"], ["data", "Data"]];
+
+function renderHeader() {
+  const x = lv(S.xp);
+  $("#hAv").textContent = S.avatar; $("#hName").textContent = S.name || "Petualang";
+  $("#hLv").textContent = "Level " + x.n;
+  $("#hBar").style.width = (x.r / x.need * 100) + "%";
+  $("#hBarW").setAttribute("aria-valuenow", Math.round(x.r / x.need * 100));
+  $("#hTxt").textContent = x.r + " / " + x.need + " EXP ke level berikutnya";
+  $("#hStreak").textContent = "🔥 " + curStreak() + " hari";
+  $("#hQ").textContent = "📜 Misi " + qIds().length + "/" + QUESTS.length;
+  const dark = document.documentElement.dataset.theme === "dark";
+  $("#theme").textContent = dark ? "☀️ Terang" : "🌙 Gelap";
+  $("#theme").setAttribute("aria-label", dark ? "Ganti ke mode terang" : "Ganti ke mode gelap");
+}
+function renderTabs() {
+  const n = $("#tabs"); n.textContent = "";
+  TABS.forEach(([id, l]) => {
+    n.append(h("button", { type: "button", role: "tab", class: "tab", "aria-selected": id === tab, onclick: () => { tab = id; render(); } }, l));
+    $("#p-" + id).hidden = id !== tab;
+  });
+}
+function chips(t) {
+  const od = !t.done && t.due && t.due < key();
+  return h("span", { class: "meta" }, h("span", { class: "chip" }, CAT[t.cat]), h("span", { class: "chip p-" + t.pri }, PRL[t.pri]),
+    t.due && h("span", { class: "chip" + (od ? " od" : "") }, (od ? "Terlambat · " : "Tenggat ") + fmtD(t.due)),
+    h("span", { class: "chip" }, "+" + XP[t.pri] + " EXP"));
+}
+function row(t) {
+  if (editing === t.id) {
+    const ti = h("input", { type: "text", value: t.text, maxlength: 120, "aria-label": "Judul tugas" }), cs = sel(CAT, t.cat), ps = sel(PRL, t.pri),
+      di = h("input", { type: "date", value: t.due, "aria-label": "Tenggat" });
+    return h("li", { class: "task edit" }, h("div", { class: "ef" }, ti, cs, ps, di),
+      h("div", { class: "acts" },
+        h("button", { type: "button", onclick: () => { const v = str(ti.value, 120); if (!v) return; Object.assign(t, { text: v, cat: cs.value, pri: ps.value, due: di.value }); editing = null; say("edit"); save(); render(); } }, "Simpan"),
+        h("button", { type: "button", class: "ghost", onclick: () => { editing = null; renderTasks(); } }, "Batal")));
+  }
+  if (deleting === t.id) {
+    return h("li", { class: "task" }, h("div", { class: "tb" }, h("strong", {}, "Hapus tugas ini?"), h("span", { class: "tt mut" }, t.text)),
+      h("div", { class: "acts" }, h("button", { type: "button", class: "bad", onclick: () => removeTask(t) }, "Ya, hapus"),
+        h("button", { type: "button", class: "ghost", onclick: () => { deleting = null; renderTasks(); } }, "Batal")));
+  }
+  return h("li", { class: "task" + (t.done ? " done" : "") },
+    h("input", { type: "checkbox", checked: t.done, "aria-label": "Selesai: " + t.text, onchange: () => setDone(t, !t.done) }),
+    h("div", { class: "tb" }, h("span", { class: "tt" }, t.text), chips(t)),
+    h("div", { class: "acts" }, h("button", { type: "button", class: "ghost", "aria-label": "Edit: " + t.text, onclick: () => { editing = t.id; deleting = null; renderTasks(); } }, "Edit"),
+      h("button", { type: "button", class: "ghost", "aria-label": "Hapus: " + t.text, onclick: () => { deleting = t.id; editing = null; renderTasks(); } }, "Hapus")));
+}
+function renderTasks() {
+  const q = $("#q").value.trim().toLowerCase(), fc = $("#fc").value, fs = $("#fs").value, box = $("#lists");
+  box.textContent = "";
+  const ts = S.tasks.filter(t => (!q || t.text.toLowerCase().includes(q)) && (fc === "all" || t.cat === fc));
+  const act = ts.filter(t => !t.done).sort((a, b) => PRW[b.pri] - PRW[a.pri] || (a.due || "9").localeCompare(b.due || "9"));
+  const dn = ts.filter(t => t.done).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+  const sec = (title, arr, msg) => h("section", {}, h("h2", {}, title + " (" + arr.length + ")"), arr.length ? h("ul", { class: "tl" }, arr.map(row)) : h("p", { class: "empty" }, msg));
+  if (fs !== "done") box.append(sec("Misi aktif", act, S.tasks.length ? "Tidak ada tugas aktif yang cocok." : "Belum ada tugas. Tulis satu di atas untuk memulai petualangan."));
+  if (fs !== "active") box.append(sec("Misi selesai", dn, "Belum ada tugas selesai."));
+}
+function renderHero() {
+  const p = $("#p-hero"); p.textContent = ""; const x = lv(S.xp);
+  const nameIn = h("input", { type: "text", maxlength: 20, value: S.name, placeholder: "Petualang", "aria-label": "Nama pemain",
+    onchange: () => { S.name = str(nameIn.value, 20); say("name"); save(); renderHeader(); sync(true); } });
+  p.append(h("div", { class: "card" }, h("h3", {}, "Karakter"),
+    h("div", { class: "avs", role: "group", "aria-label": "Pilih avatar" }, AV.map(a => h("button", { type: "button", "aria-pressed": a === S.avatar, "aria-label": "Avatar " + a, onclick: () => { S.avatar = a; save(); render(); sync(true); } }, a))),
+    h("label", { class: "mut sm", for: "hn" }, "Nama pemain"), (nameIn.id = "hn", nameIn),
+    h("p", {}, "Level ", h("strong", {}, x.n), " · Total EXP ", h("strong", {}, S.xp), " · ", S.tot.done, " tugas selesai"),
+    h("div", { class: "bar" }, h("div", { style: "width:" + (x.r / x.need * 100) + "%" }))));
+  p.append(h("h2", {}, "Misi harian"), h("div", { class: "card" }, h("p", { class: "mut sm" }, "Reset otomatis tiap hari. Riwayat statistikmu tetap tersimpan."),
+    QUESTS.map(q => { const v = Math.min(q.max, q.get(S.log[key()] || {})), ok = qIds().includes(q.id);
+      return h("div", { style: "margin:.6rem 0" }, h("div", { class: "hl", style: "display:flex;justify-content:space-between" }, h("span", {}, (ok ? "✅ " : "") + q.t), h("span", { class: "mut sm" }, v + "/" + q.max + " · +" + q.xp + " EXP")),
+        h("div", { class: "bar t" }, h("div", { style: "width:" + (v / q.max * 100) + "%" }))); })));
+  p.append(h("h2", {}, "Achievement (" + Object.keys(S.ach).length + "/" + ACH.length + ")"),
+    h("div", { class: "grid" }, ACH.map(a => h("div", { class: "badge" + (S.ach[a.id] ? " on" : "") }, h("span", { class: "bi", "aria-hidden": "true" }, a.i),
+      h("div", {}, h("strong", {}, a.t), h("div", { class: "mut sm" }, a.d + (S.ach[a.id] ? " · " + fmtD(S.ach[a.id]) : " · terkunci")))))));
+}
+function chart() {
+  const days = [...Array(7)].map((_, i) => addDays(i - 6)), vals = days.map(k => (S.log[k] || {}).d || 0), mx = Math.max(1, ...vals);
+  const s = sv("svg", { viewBox: "0 0 280 130", role: "img", "aria-label": "Tugas selesai 7 hari terakhir: " + vals.join(", "), width: "100%" });
+  days.forEach((k, i) => {
+    const bh = vals[i] / mx * 80;
+    s.append(sv("rect", { class: "bar2", x: i * 40 + 8, y: 100 - bh, width: 24, height: bh, rx: 4 }),
+      sv("text", { x: i * 40 + 20, y: 96 - bh, "text-anchor": "middle" }, vals[i]),
+      sv("text", { x: i * 40 + 20, y: 118, "text-anchor": "middle" }, new Date(k + "T00:00").toLocaleDateString("id-ID", { weekday: "short" })));
+  });
+  return s;
+}
+function renderStats() {
+  const p = $("#p-stats"); p.textContent = "";
+  const sum = (a, b, f) => { let t = 0; for (let i = a; i <= b; i++) t += ((S.log[addDays(i)] || {})[f] || 0); return t; };
+  const rate = S.tot.created ? Math.min(100, Math.round(S.tot.done / S.tot.created * 100)) : 0;
+  const card = (b, l) => h("div", { class: "stat" }, h("b", {}, b), h("span", { class: "mut sm" }, l));
+  p.append(h("div", { class: "grid" }, card(S.tot.created, "Tugas dibuat"), card(S.tot.done, "Tugas selesai"), card(rate + "%", "Completion rate"),
+    card(S.tot.xp, "EXP diperoleh"), card(S.streak.best, "Streak terbaik (hari)"), card(S.tot.quests, "Misi harian selesai")));
+  p.append(h("div", { class: "card" }, h("h3", {}, "Tugas selesai, 7 hari terakhir"), chart(),
+    h("p", { class: "mut sm" }, "Hari ini: " + ((S.log[key()] || {}).d || 0) + " selesai, " + ((S.log[key()] || {}).x || 0) + " EXP. Minggu ini: " + sum(-6, 0, "d") + " selesai (" + sum(-6, 0, "x") + " EXP). Minggu lalu: " + sum(-13, -7, "d") + " selesai (" + sum(-13, -7, "x") + " EXP).")));
+  p.append(h("div", { class: "card" }, h("h3", {}, "Riwayat level"),
+    S.levels.length ? h("ul", {}, S.levels.slice().reverse().slice(0, 15).map(l => h("li", { class: "sm", style: "padding:.25rem 0" }, "⭐ Level " + l.lv + (l.date ? " · " + fmtD(l.date) : "")))) : h("p", { class: "mut sm" }, "Belum ada kenaikan level. Selesaikan tugas untuk naik ke Level 2.")));
+}
+let pendingImport = null, confirmRestore = false;
+function bakInfo() { try { const b = JSON.parse(localStorage.getItem(BAK)); return b && b.at ? b : null; } catch (e) { return null; } }
+function renderData() {
+  const p = $("#p-data"); p.textContent = ""; const b = bakInfo();
+  const act = (label, fn, cls) => h("button", { type: "button", class: cls || "", onclick: fn }, label);
+  p.append(h("div", { class: "card" }, h("h3", {}, "Ekspor dan impor"),
+    h("p", { class: "mut sm" }, "Ekspor menghasilkan file JSON berisi semua data. Impor menggantikan data saat ini, dan cadangan otomatis dibuat dulu."),
+    h("div", { class: "acts", style: "flex-wrap:wrap" }, act("Ekspor data (JSON)", exportData), act("Impor data (JSON)", () => $("#file").click(), "ghost")),
+    pendingImport && h("div", { class: "note", style: "margin-top:.75rem" }, h("p", {}, "Ganti data saat ini dengan isi file " + pendingImport.name + "?"),
+      h("div", { class: "acts", style: "justify-content:center" }, act("Ya, impor", doImport, "bad"), act("Batal", () => { pendingImport = null; renderData(); }, "ghost")))));
+  p.append(h("div", { class: "card" }, h("h3", {}, "Cadangan di browser"),
+    h("p", { class: "mut sm" }, b ? "Cadangan terakhir: " + new Date(b.at).toLocaleString("id-ID") : "Belum ada cadangan."),
+    h("div", { class: "acts", style: "flex-wrap:wrap" }, act("Buat cadangan sekarang", () => { if (backup()) { toast("💾", "Cadangan dibuat", "Tersimpan di browser ini."); say("data"); } renderData(); }),
+      b && act("Pulihkan cadangan", () => { confirmRestore = true; renderData(); }, "ghost")),
+    confirmRestore && h("div", { class: "note", style: "margin-top:.75rem" }, h("p", {}, "Pulihkan cadangan? Data saat ini akan diganti."),
+      h("div", { class: "acts", style: "justify-content:center" }, act("Ya, pulihkan", doRestore, "bad"), act("Batal", () => { confirmRestore = false; renderData(); }, "ghost")))));
+  p.append(h("div", { class: "card" }, h("h3", {}, "Keamanan data"),
+    h("p", { class: "mut sm" }, "Semua data disimpan di browser ini saja. Jangan menulis password atau data pribadi sensitif di judul tugas. Data versi lama tidak dihapus saat upgrade: salinannya tetap ada di penyimpanan browser.")));
+}
+function backup() { try { localStorage.setItem(BAK, JSON.stringify({ at: Date.now(), data: S })); return true; } catch (e) { toast("⚠️", "Cadangan gagal", "Penyimpanan browser penuh atau diblokir."); return false; } }
+async function download(name, text) {
+  try { const d = await (window.claude && window.claude.use("downloads")); if (d) { await d.save({ filename: name, data: text }); return; } } catch (e) { if (e && e.code === "declined") return; }
+  const a = h("a", { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: name });
+  document.body.append(a); a.click(); a.remove();
+}
+function exportData() { download("daftar-tugas-rpg-" + key() + ".json", JSON.stringify({ app: "daftar-tugas-rpg", exportedAt: new Date().toISOString(), data: S }, null, 2)); say("data"); }
+function doImport() {
+  const n = norm(pendingImport.data); pendingImport = null;
+  if (!n) { toast("⚠️", "Impor gagal", "Isi file tidak valid."); return; }
+  backup(); S = n; applyTheme(); commit(); toast("✅", "Impor berhasil", S.tasks.length + " tugas dimuat.");
+}
+function doRestore() {
+  confirmRestore = false; const b = bakInfo(), n = b && norm(b.data);
+  if (!n) { toast("⚠️", "Pemulihan gagal", "Cadangan tidak terbaca."); renderData(); return; }
+  S = n; applyTheme(); commit(); toast("✅", "Cadangan dipulihkan", "Data dikembalikan.");
+}
+
+/* ============ PAPAN PERINGKAT (database bersama, tanpa data palsu) ============ */
+let db = null, uid = null, dbChecked = false, lbDocs = null, lbErr = "", synced = -1, syncing = false, dirty = false;
+function renderLB() {
+  const ol = $("#lb"), n = $("#lbNote"); ol.textContent = ""; let msg = "";
+  if (!navigator.onLine) msg = "Kamu sedang offline. Papan peringkat butuh internet. EXP tetap tersimpan di perangkat ini dan dikirim otomatis saat kamu online lagi.";
+  else if (lbErr) msg = lbErr;
+  else if (!dbChecked) msg = "Menghubungkan ke papan peringkat…";
+  else if (!db) msg = "Papan peringkat hanya aktif di halaman Artifact yang terhubung ke database. Di file offline, fitur ini dimatikan.";
+  else if (!lbDocs) msg = "Memuat papan peringkat…";
+  n.textContent = msg; n.hidden = !msg; if (msg) return;
+  if (!lbDocs.length) { ol.append(h("li", { class: "empty" }, "Belum ada skor. Selesaikan satu tugas untuk jadi yang pertama.")); return; }
+  lbDocs.forEach((d, i) => {
+    const p = d.data() || {};
+    ol.append(h("li", { class: d.id === uid ? "me" : "" }, h("span", { class: "rk" }, i + 1), h("span", { "aria-hidden": "true" }, AV.includes(p.avatar) ? p.avatar : AV[0]),
+      h("span", { class: "tb" }, str(p.name, 20) || "Pemain", d.id === uid ? " (kamu)" : ""), h("span", { class: "mut sm" }, "Lv " + (num(p.level) || 1) + " · " + num(p.xp) + " EXP")));
+  });
+}
+async function sync(force) {            // dipanggil hanya setelah pemain beraksi
+  if (!db || !uid || !navigator.onLine) return;
+  if (!force && synced === S.xp) return;
+  if (syncing) { dirty = true; return; }
+  syncing = true;
+  try {
+    const x = S.xp;
+    await db.doc("players/" + uid).set({ name: S.name || "Pemain", avatar: S.avatar, xp: x, level: lv(x).n, done: S.tot.done, streak: curStreak() });
+    synced = x; lbErr = "";
+  } catch (e) { lbErr = "Skor belum terkirim ke papan peringkat. Skormu tetap aman di perangkat ini."; }
+  syncing = false; renderLB();
+  if (dirty) { dirty = false; sync(true); }
+}
+async function startLB() {
+  try { const u = await (window.claude && window.claude.use("user")); uid = u ? await u.id() : null; db = await (window.claude && window.claude.use("db")); } catch (e) {}
+  dbChecked = true; if (!db) { renderLB(); return; }
+  const tm = setTimeout(() => { lbErr = "Papan peringkat lama dimuat. Periksa koneksi lalu muat ulang halaman."; renderLB(); }, 10000);
+  db.collection("players").orderBy("xp", "desc").limit(10).onSnapshot(
+    s => { clearTimeout(tm); lbErr = ""; lbDocs = s.docs; renderLB(); },
+    () => { clearTimeout(tm); lbErr = "Papan peringkat gagal dimuat."; renderLB(); });
+}
+
+/* ============ TEMA & RENDER UTAMA ============ */
+function applyTheme() { document.documentElement.dataset.theme = S.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }
+function render() { renderHeader(); renderTabs(); if (tab === "tasks") renderTasks(); if (tab === "hero") renderHero(); if (tab === "stats") renderStats(); if (tab === "data") renderData(); if (tab === "lb") renderLB(); }
+
+/* ============ START ============ */
+load(); applyTheme();
+["#cat"].forEach(i => { $(i).replaceWith(Object.assign(sel(CAT), { id: "cat" })); });
+$("#pri").replaceWith(Object.assign(sel(PRL, "medium"), { id: "pri" }));
+$("#fc").replaceWith(Object.assign(sel(CAT, "", "Semua kategori"), { id: "fc" }));
+$("#cat").setAttribute("aria-label", "Kategori"); $("#pri").setAttribute("aria-label", "Prioritas"); $("#fc").setAttribute("aria-label", "Filter kategori");
+$("#add").onclick = addTask;
+$("#in").addEventListener("keydown", e => { if (e.key === "Enter") addTask(); });
+["#q", "#fc", "#fs"].forEach(i => $(i).addEventListener("input", renderTasks));
+$("#theme").onclick = () => { S.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; applyTheme(); save(); renderHeader(); };
+$("#file").onchange = e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (f.size > 5e6) { toast("⚠️", "File terlalu besar", "Maksimal 5 MB."); return; }
+  f.text().then(t => { const j = JSON.parse(t); pendingImport = { name: f.name.slice(0, 40), data: j && j.data && typeof j.data === "object" ? j.data : j }; tab = "data"; render(); })
+    .catch(() => toast("⚠️", "Impor gagal", "File bukan JSON yang valid."));
+};
+window.addEventListener("online", () => { renderLB(); if (S.xp > 0) sync(true); });
+window.addEventListener("offline", renderLB);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });   // memperbarui hari/streak/misi setelah tengah malam
+say("hello"); render(); startLB();
+</script>
+</body>
+</html>
